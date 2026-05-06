@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Residency Hours Tracker · AY 2025–26</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/>
+<style>
+:root {
+  --green:       #178F6B;
+  --green-light: #E1F5EE;
+  --green-mid:   #9FE1CB;
+  --green-dark:  #0F6E56;
+  --green-deep:  #085041;
+  --amber:       #BA7517;
+  --amber-light: #FAEEDA;
+  --red:         #A32D2D;
+  --red-light:   #FCEBEB;
+  --blue-light:  #E6F1FB;
+  --blue-text:   #185FA5;
+  --bg:          #F7F6F2;
+  --surface:     #FFFFFF;
+  --border:      rgba(0,0,0,0.09);
+  --text:        #1a1a18;
+  --muted:       #6b6b66;
+  --radius:      12px;
+  --radius-sm:   8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* ── PAGE LAYOUT ── */
+.page{display:none;min-height:100vh;}
+.page.active{display:flex;flex-direction:column;}
+
+/* ── LANDING ── */
+#page-landing{background:var(--bg);position:relative;overflow:hidden;}
+.landing-bg{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.landing-bg-circle{position:absolute;border-radius:50%;opacity:0.07;}
+.landing-bg-circle:nth-child(1){width:600px;height:600px;background:var(--green);top:-200px;right:-150px;}
+.landing-bg-circle:nth-child(2){width:400px;height:400px;background:var(--green);bottom:-100px;left:-100px;}
+.landing-bg-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:40px 40px;}
+
+.nav{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:1.25rem 2rem;border-bottom:1px solid var(--border);}
+.nav-brand{display:flex;align-items:center;gap:10px;}
+.nav-icon{width:36px;height:36px;background:var(--green);border-radius:9px;display:flex;align-items:center;justify-content:center;}
+.nav-icon i{color:#fff;font-size:18px;}
+.nav-brand-text{font-family:'DM Serif Display',serif;font-size:17px;color:var(--text);}
+.nav-tag{font-size:11px;background:var(--green-light);color:var(--green-dark);padding:3px 10px;border-radius:20px;font-weight:500;}
+
+.hero{position:relative;z-index:10;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4rem 1.5rem 2rem;text-align:center;}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--green-dark);background:var(--green-light);border:1px solid var(--green-mid);padding:5px 14px;border-radius:20px;margin-bottom:1.5rem;animation:fadeUp 0.5s ease both;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 1.5s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.85)}}
+
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2.4rem,6vw,4rem);line-height:1.1;color:var(--text);margin-bottom:1rem;animation:fadeUp 0.5s 0.1s ease both;}
+.hero h1 em{font-style:italic;color:var(--green);}
+.hero p{font-size:1.05rem;color:var(--muted);max-width:480px;line-height:1.7;margin-bottom:2.5rem;animation:fadeUp 0.5s 0.2s ease both;}
+
+.sid-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;width:100%;max-width:400px;box-shadow:0 4px 24px rgba(0,0,0,0.06);animation:fadeUp 0.5s 0.3s ease both;}
+.sid-label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px;}
+.sid-input-row{display:flex;gap:10px;}
+.sid-input{flex:1;padding:11px 14px;font-size:15px;font-family:'DM Sans',sans-serif;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:#fafaf8;color:var(--text);text-transform:uppercase;letter-spacing:1px;transition:border-color 0.15s,box-shadow 0.15s;}
+.sid-input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(23,143,107,0.12);}
+.sid-btn{padding:11px 20px;background:var(--green);color:#fff;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background 0.15s,transform 0.1s;}
+.sid-btn:hover{background:var(--green-dark);}
+.sid-btn:active{transform:scale(0.97);}
+.error-msg{font-size:13px;color:var(--red);margin-top:10px;min-height:18px;}
+
+.req-strip{display:flex;justify-content:center;gap:0;margin-top:2.5rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;max-width:400px;width:100%;animation:fadeUp 0.5s 0.4s ease both;}
+.req-item{flex:1;padding:14px 10px;text-align:center;border-right:1px solid var(--border);}
+.req-item:last-child{border-right:none;}
+.req-pgy{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;}
+.req-hrs{font-family:'DM Serif Display',serif;font-size:1.5rem;color:var(--green-dark);line-height:1;}
+.req-unit{font-size:10px;color:var(--muted);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── LOADING ── */
+#page-loading{align-items:center;justify-content:center;gap:16px;background:var(--bg);}
+.spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--green);border-radius:50%;animation:spin 0.7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-label{font-size:15px;color:var(--muted);}
+.loading-sub{font-size:12px;color:var(--muted);opacity:0.7;}
+
+/* ── DASHBOARD ── */
+#page-dashboard{background:var(--bg);}
+.dash-nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;}
+.dash-nav-brand{display:flex;align-items:center;gap:8px;}
+.dash-nav-brand .nav-icon{width:30px;height:30px;border-radius:7px;}
+.dash-nav-brand .nav-icon i{font-size:15px;}
+.dash-nav-brand span{font-family:'DM Serif Display',serif;font-size:15px;}
+.btn-switch{background:none;border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px 12px;font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;color:var(--muted);display:flex;align-items:center;gap:5px;transition:background 0.15s;}
+.btn-switch:hover{background:#f0f0ec;}
+
+.dash-body{max-width:800px;margin:0 auto;padding:1.5rem;}
+
+.resident-header{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;}
+.resident-avatar{width:52px;height:52px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:1.2rem;color:var(--green-dark);flex-shrink:0;}
+.resident-meta{flex:1;}
+.resident-name{font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--text);}
+.badge-pgy{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:600;background:var(--green-light);color:var(--green-dark);margin-left:8px;vertical-align:middle;}
+.resident-sub{font-size:13px;color:var(--muted);margin-top:3px;}
+.source-tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;background:var(--green-light);color:var(--green-dark);padding:2px 8px;border-radius:20px;font-weight:500;}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:1rem;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.25rem;}
+.stat-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;}
+.stat-value{font-family:'DM Serif Display',serif;font-size:2rem;line-height:1;color:var(--text);}
+.stat-value.green{color:var(--green-dark);}
+.stat-value.amber{color:var(--amber);}
+.stat-value.red{color:var(--red);}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:4px;}
+
+.prog-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:1rem;}
+.prog-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+.prog-title{font-size:13px;font-weight:600;color:var(--text);}
+.prog-pct{font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--green-dark);}
+.prog-bar-bg{height:12px;background:#f0f0ec;border-radius:6px;overflow:hidden;}
+.prog-bar-fill{height:100%;border-radius:6px;transition:width 0.8s cubic-bezier(.4,0,.2,1);background:var(--green);}
+.prog-bar-fill.warn{background:var(--amber);}
+.prog-bar-fill.danger{background:var(--red);}
+.prog-detail{font-size:12px;color:var(--muted);margin-top:8px;}
+.prog-breakdown{display:flex;gap:16px;margin-top:8px;flex-wrap:wrap;}
+.prog-breakdown-item{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px;}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+.section-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:1rem;overflow:hidden;}
+.section-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.section-header h3{font-size:14px;font-weight:600;color:var(--text);}
+.section-header .count{font-size:12px;background:#f0f0ec;color:var(--muted);padding:2px 8px;border-radius:20px;margin-left:auto;}
+
+.mandatory-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;padding:1rem 1.25rem;}
+.mand-card{border-radius:var(--radius-sm);padding:10px 12px;border:1px solid;display:flex;align-items:flex-start;gap:10px;}
+.mand-card.done{background:var(--green-light);border-color:var(--green-mid);}
+.mand-card.missed{background:var(--red-light);border-color:#F7C1C1;}
+.mand-card.upcoming{background:#f7f6f2;border-color:var(--border);}
+.mand-card i{font-size:17px;margin-top:1px;flex-shrink:0;}
+.mand-card.done i{color:var(--green-dark);}
+.mand-card.missed i{color:var(--red);}
+.mand-card.upcoming i{color:var(--muted);}
+.mand-name{font-size:12px;font-weight:600;color:var(--text);}
+.mand-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+
+.tabs{display:flex;gap:2px;padding:0.75rem 1.25rem 0;border-bottom:1px solid var(--border);}
+.tab{padding:6px 14px;font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:500;transition:color 0.15s;}
+.tab.active{color:var(--green-dark);border-bottom-color:var(--green);}
+.tab:hover:not(.active){color:var(--text);}
+
+.conf-list{max-height:320px;overflow-y:auto;}
+.conf-row{display:flex;align-items:center;padding:9px 1.25rem;border-bottom:1px solid var(--border);gap:10px;transition:background 0.1s;}
+.conf-row:last-child{border-bottom:none;}
+.conf-row:hover{background:#fafaf8;}
+.conf-date{font-size:11px;color:var(--muted);min-width:96px;flex-shrink:0;}
+.conf-name{flex:1;font-size:13px;color:var(--text);}
+.mand-star{color:var(--amber);font-size:11px;margin-left:3px;}
+.conf-hrs{font-size:12px;font-weight:600;color:var(--text);min-width:40px;text-align:right;flex-shrink:0;}
+.conf-pill{min-width:72px;text-align:right;flex-shrink:0;}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;}
+.pill.attended{background:var(--green-light);color:var(--green-dark);}
+.pill.absent{background:var(--red-light);color:var(--red);}
+.pill.vacation{background:var(--amber-light);color:var(--amber);}
+.pill.excused{background:var(--blue-light);color:var(--blue-text);}
+.pill.mand-missed{background:var(--red-light);color:var(--red);border:1px solid #F09595;}
+
+.empty-state{text-align:center;padding:2rem;color:var(--muted);font-size:13px;}
+.footer{text-align:center;padding:1.5rem;font-size:12px;color:var(--muted);border-top:1px solid var(--border);margin-top:1rem;}
+
+@media(max-width:520px){
+  .hero h1{font-size:2rem;}
+  .sid-input-row{flex-direction:column;}
+  .sid-btn{justify-content:center;}
+  .req-strip{max-width:100%;}
+  .dash-body{padding:1rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="page-landing" class="page active">
+  <div class="landing-bg">
+    <div class="landing-bg-grid"></div>
+    <div class="landing-bg-circle"></div>
+    <div class="landing-bg-circle"></div>
+  </div>
+  <nav class="nav">
+    <div class="nav-brand">
+      <div class="nav-icon"><i class="ti ti-stethoscope"></i></div>
+      <span class="nav-brand-text">ResidencyTracker</span>
+    </div>
+    <span class="nav-tag">AY 2025–26</span>
+  </nav>
+  <div class="hero">
+    <div class="hero-eyebrow"><span class="live-dot"></span> Live · Google Sheets sync</div>
+    <h1>Track your<br/><em>didactic hours</em></h1>
+    <p>Enter your SID to instantly see your conference hours, progress toward your PGY requirement, and mandatory session status.</p>
+    <div class="sid-card">
+      <div class="sid-label">Enter your SID</div>
+      <div class="sid-input-row">
+        <input type="text" class="sid-input" id="sidInput" placeholder="S0380063" maxlength="10" autocomplete="off"/>
+        <button class="sid-btn" onclick="handleLookup()">
+          <i class="ti ti-search"></i> Look up
+        </button>
+      </div>
+      <div class="error-msg" id="errorMsg"></div>
+    </div>
+    <div class="req-strip">
+      <div class="req-item"><div class="req-pgy">PGY1</div><div class="req-hrs">190</div><div class="req-unit">hrs</div></div>
+      <div class="req-item"><div class="req-pgy">PGY2</div><div class="req-hrs">155</div><div class="req-unit">hrs</div></div>
+      <div class="req-item"><div class="req-pgy">PGY3</div><div class="req-hrs">185</div><div class="req-unit">hrs</div></div>
+      <div class="req-item"><div class="req-pgy">PGY4</div><div class="req-hrs">195</div><div class="req-unit">hrs</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div id="page-loading" class="page">
+  <div class="spinner"></div>
+  <p class="loading-label" id="loadingText">Fetching live data…</p>
+  <p class="loading-sub" id="loadingSub">Connecting to Google Sheets</p>
+</div>
+
+<!-- DASHBOARD -->
+<div id="page-dashboard" class="page">
+  <nav class="dash-nav">
+    <div class="dash-nav-brand">
+      <div class="nav-icon"><i class="ti ti-stethoscope"></i></div>
+      <span>ResidencyTracker</span>
+    </div>
+    <button class="btn-switch" onclick="logout()"><i class="ti ti-logout" style="font-size:14px"></i> Switch resident</button>
+  </nav>
+  <div class="dash-body">
+
+    <div class="resident-header">
+      <div class="resident-avatar" id="resAvatar">?</div>
+      <div class="resident-meta">
+        <div class="resident-name" id="resName">—</div>
+        <div class="resident-sub" id="resSub">AY 2025–26</div>
+      </div>
+      <div id="sourceTag"></div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total didactic hrs</div>
+        <div class="stat-value" id="statTotal">—</div>
+        <div class="stat-sub" id="statTotalSub">of — required</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Hours still needed</div>
+        <div class="stat-value" id="statRemain">—</div>
+        <div class="stat-sub" id="statRemainSub">to meet requirement</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Conference hrs</div>
+        <div class="stat-value" id="statConf">—</div>
+        <div class="stat-sub">in-person sessions</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Async hrs</div>
+        <div class="stat-value" id="statAsync">—</div>
+        <div class="stat-sub">asyn. logged</div>
+      </div>
+    </div>
+
+    <div class="prog-card">
+      <div class="prog-top">
+        <div class="prog-title">Progress toward total didactic requirement</div>
+        <div class="prog-pct" id="progPct">0%</div>
+      </div>
+      <div class="prog-bar-bg"><div class="prog-bar-fill" id="progBar" style="width:0%"></div></div>
+      <div class="prog-breakdown">
+        <div class="prog-breakdown-item"><span class="dot" style="background:var(--green)"></span><span id="confBreak">—</span></div>
+        <div class="prog-breakdown-item"><span class="dot" style="background:#9FE1CB"></span><span id="asyncBreak">—</span></div>
+        <div class="prog-breakdown-item"><span class="dot" style="background:#f0f0ec;border:1px solid #ccc"></span><span id="remainBreak">—</span></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-header">
+        <i class="ti ti-star" style="font-size:15px;color:var(--amber)"></i>
+        <h3>Mandatory sessions</h3>
+        <span class="count" id="mandCount">0</span>
+      </div>
+      <div class="mandatory-grid" id="mandGrid"></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-header" style="border-bottom:none;padding-bottom:0;">
+        <i class="ti ti-calendar" style="font-size:15px;color:var(--muted)"></i>
+        <h3>Session log</h3>
+      </div>
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('all',this)">All</div>
+        <div class="tab" onclick="switchTab('missed',this)">Missed</div>
+        <div class="tab" onclick="switchTab('mandatory',this)">Mandatory ★</div>
+      </div>
+      <div class="conf-list" id="confList"></div>
+    </div>
+
+    <div class="footer">ResidencyTracker · AY 2025–26 · Data synced from Google Sheets</div>
+  </div>
+</div>
+
+<script>
+const CSV_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vSXUzEevc27FPe3IyzuN4rvbS0rGtBvlvv-cCPXQV5NEY16kvZByC_P7mJ9UrsPWX9R532OHhtzoVC0/pub?output=csv';
+const PGY_REQUIRED={PGY1:190,PGY2:155,PGY3:185,PGY4:195};
+const MANDATORY_KEYWORDS=['critical care','cadaver','mock certif','senior showcase','retreat','disaster','abem ite'];
+function isMandatory(col){return col.includes('*')||MANDATORY_KEYWORDS.some(k=>col.toLowerCase().includes(k));}
+
+let cachedData=null, currentSessions=[];
+
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');}
+function logout(){showPage('landing');document.getElementById('sidInput').value='';document.getElementById('errorMsg').textContent='';}
+document.getElementById('sidInput').addEventListener('keydown',e=>{if(e.key==='Enter')handleLookup();});
+
+function handleLookup(){
+  const raw=document.getElementById('sidInput').value.trim().toUpperCase();
+  const sid=raw.startsWith('S')?raw:'S'+raw;
+  document.getElementById('errorMsg').textContent='';
+  if(sid.length<5){document.getElementById('errorMsg').textContent='Please enter a valid SID (e.g. S0380063).';return;}
+  showPage('loading');
+  if(cachedData){processLookup(sid,cachedData,false);return;}
+  fetchAndProcess(sid);
+}
+
+async function fetchAndProcess(sid){
+  document.getElementById('loadingText').textContent='Fetching live data…';
+  document.getElementById('loadingSub').textContent='Connecting to Google Sheets';
+  try{
+    const r=await fetch(CSV_URL);
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const t=await r.text();
+    if(!t||t.length<100)throw new Error('Empty');
+    cachedData=parseCSV(t);
+    processLookup(sid,cachedData,false);
+  }catch(e){
+    document.getElementById('loadingText').textContent='Using local snapshot…';
+    document.getElementById('loadingSub').textContent='Google Sheets unreachable';
+    setTimeout(()=>{cachedData=getFallback();processLookup(sid,cachedData,true);},700);
+  }
+}
+
+function parseCSV(text){
+  const lines=text.split('\n').map(l=>l.trim()).filter(l=>l);
+  if(lines.length<2)return null;
+  const headers=parseRow(lines[0]);
+  const rows=[];
+  for(let i=1;i<lines.length;i++){
+    const cells=parseRow(lines[i]);
+    if(cells.length<3)continue;
+    const obj={};headers.forEach((h,i)=>{obj[h]=cells[i]||'';});
+    rows.push(obj);
+  }
+  return{headers,rows};
+}
+function parseRow(line){
+  const res=[];let c='',q=false;
+  for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){q=!q;}else if(ch===','&&!q){res.push(c.trim());c='';}else{c+=ch;}}
+  res.push(c.trim());return res;
+}
+function findH(headers,kw){return headers.find(h=>h&&h.toUpperCase().includes(kw.toUpperCase()))||'';}
+
+function processLookup(sid,data,isFallback){
+  if(!data){showPage('landing');document.getElementById('errorMsg').textContent='Failed to load data.';return;}
+  const sk=findH(data.headers,'SID'),pk=findH(data.headers,'PGY'),tk=findH(data.headers,'TOTAL'),ck=findH(data.headers,'CONFERENCE HOURS'),ak=findH(data.headers,'ASYN');
+  const row=data.rows.find(r=>(r[sk]||'').trim().toUpperCase()===sid);
+  if(!row){showPage('landing');document.getElementById('errorMsg').textContent='SID "'+sid+'" not found. Please check and try again.';return;}
+  const pgy=(row[pk]||'').trim().replace(/\s+/g,'').toUpperCase();
+  const conf=parseFloat(row[ck])||0;
+  const asyn=parseFloat(row[ak])||0;
+  const total=parseFloat(row[tk])||0;
+  const skip=[sk,pk,tk,ck,ak];
+  const sessions=data.headers.filter(h=>{if(!h||skip.includes(h))return false;return /^\d/.test(h.trim())||h.includes('/');}).map(col=>{
+    const val=(row[col]||'').trim();if(!val)return null;
+    const num=parseFloat(val);const lv=val.toLowerCase();
+    let status='attended';
+    if(lv==='vacation')status='vacation';
+    else if(lv==='loa')status='excused';
+    else if(['picu','micu','cvicu','kicu','sicu','trauma','a. elective','cvic'].some(x=>lv.includes(x)))status='excused';
+    else if(!isNaN(num)&&num===0)status='absent';
+    return{date:col,name:col,hours:isNaN(num)?0:num,status,rawVal:val,mandatory:isMandatory(col)};
+  }).filter(Boolean);
+  renderDashboard({sid,pgy,conf,asyn,total,sessions},isFallback);
+}
+
+function renderDashboard(data,isFallback){
+  const pgy=data.pgy||'PGY2';
+  const req=PGY_REQUIRED[pgy]||155;
+  const total=data.total||0;
+  const remaining=Math.max(0,req-total);
+  const pct=Math.min(100,Math.round((total/req)*100));
+
+  // header
+  document.getElementById('resAvatar').textContent=data.sid.slice(-2);
+  document.getElementById('resName').innerHTML=data.sid+'<span class="badge-pgy">'+pgy+'</span>';
+  const att=data.sessions.filter(s=>s.status==='attended').length;
+  const abs=data.sessions.filter(s=>s.status==='absent').length;
+  const exc=data.sessions.filter(s=>['vacation','excused'].includes(s.status)).length;
+  const mandMissed=data.sessions.filter(s=>s.mandatory&&s.status==='absent').length;
+  document.getElementById('resSub').textContent=att+' attended · '+abs+' missed · '+exc+' excused'+(mandMissed>0?' · ⚠ '+mandMissed+' mandatory missed':'');
+  document.getElementById('sourceTag').innerHTML=isFallback
+    ?'<span style="font-size:11px;color:var(--amber)"><i class="ti ti-alert-triangle" style="font-size:12px;vertical-align:-1px"></i> Local snapshot</span>'
+    :'<span class="source-tag"><i class="ti ti-refresh" style="font-size:11px"></i> Live</span>';
+
+  // stats
+  const tcls=pct>=100?'green':pct>=75?'amber':'red';
+  document.getElementById('statTotal').textContent=total.toFixed(1);
+  document.getElementById('statTotal').className='stat-value '+tcls;
+  document.getElementById('statTotalSub').textContent='of '+req+' required ('+pgy+')';
+  document.getElementById('statRemain').textContent=remaining.toFixed(1);
+  document.getElementById('statRemain').className='stat-value '+(remaining===0?'green':remaining<=20?'amber':'red');
+  document.getElementById('statRemainSub').textContent=remaining===0?'Requirement met! 🎉':'hrs left';
+  document.getElementById('statConf').textContent=(data.conf||0).toFixed(1);
+  document.getElementById('statAsync').textContent=(data.asyn||0).toFixed(1);
+
+  // progress
+  document.getElementById('progPct').textContent=pct+'%';
+  document.getElementById('progPct').style.color=pct>=100?'var(--green-dark)':pct>=75?'var(--amber)':'var(--red)';
+  const bar=document.getElementById('progBar');
+  bar.style.width=pct+'%';
+  bar.className='prog-bar-fill'+(pct<50?' danger':pct<80?' warn':'');
+  document.getElementById('confBreak').textContent=(data.conf||0).toFixed(1)+' conf hrs';
+  document.getElementById('asyncBreak').textContent=(data.asyn||0).toFixed(1)+' asyn hrs';
+  document.getElementById('remainBreak').textContent=remaining.toFixed(1)+' still needed';
+
+  // mandatory
+  const mands=data.sessions.filter(s=>s.mandatory);
+  document.getElementById('mandCount').textContent=mands.length;
+  document.getElementById('mandGrid').innerHTML=mands.length===0
+    ?'<div class="empty-state">No mandatory sessions in data.</div>'
+    :mands.map(s=>{
+        const done=s.status==='attended'&&s.hours>0;
+        const missed=s.status==='absent';
+        const cls=done?'done':missed?'missed':'upcoming';
+        const icon=done?'ti-circle-check':missed?'ti-circle-x':'ti-clock';
+        const sub=done?s.hours.toFixed(1)+' hrs attended':missed?'Missed — 0 hrs logged':s.rawVal||'Upcoming';
+        return'<div class="mand-card '+cls+'"><i class="ti '+icon+'"></i><div><div class="mand-name">'+s.name+'</div><div class="mand-sub">'+sub+'</div></div></div>';
+      }).join('');
+
+  currentSessions=data.sessions;
+  renderSessionList(currentSessions,'all');
+  showPage('dashboard');
+}
+
+function switchTab(type,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderSessionList(currentSessions,type);
+}
+
+function renderSessionList(sessions,filter){
+  const list=document.getElementById('confList');
+  let filtered=sessions;
+  if(filter==='missed')filtered=sessions.filter(s=>s.status==='absent');
+  if(filter==='mandatory')filtered=sessions.filter(s=>s.mandatory);
+  if(!filtered.length){
+    list.innerHTML='<div class="empty-state">'+(filter==='missed'?'No missed sessions — great work!':filter==='mandatory'?'No mandatory sessions found.':'No sessions.')+'</div>';
+    return;
+  }
+  const pl={attended:'attended',absent:'missed',vacation:'vacation',excused:'excused'};
+  list.innerHTML=filtered.map(s=>{
+    const pc=s.status==='absent'&&s.mandatory?'mand-missed':s.status;
+    return'<div class="conf-row">'+
+      '<span class="conf-date">'+s.date+'</span>'+
+      '<span class="conf-name">'+s.name+(s.mandatory?'<span class="mand-star" title="Mandatory">★</span>':'')+'</span>'+
+      '<span class="conf-hrs">'+(s.status==='attended'&&s.hours>0?s.hours.toFixed(1)+' h':'')+'</span>'+
+      '<span class="conf-pill"><span class="pill '+pc+'">'+(pl[s.status]||s.rawVal)+'</span></span>'+
+      '</div>';
+  }).join('');
+}
+
+function getFallback(){
+  const H=['SID','PGY LEVEL','TOTAL DIDACTIC HOURS','CONFERENCE HOURS TO DATE','ASYN. HOURS','6/25/25','7/2/25','7/9/25','7/16/25 JC','7/23/25 TC DAY','7/30/25','8/6/25 TC DAY','8/13/25 GR','8/20/25 JC','8/27/25* RETREAT','9/3/25','9/10/25 KSC|JC','9/17/25 TC DAY','9/24/25','10/1/25 JC','10/8/25 GR','10/15/25 TC DAY','10/22/25* DISASTER DAY','10/29/25','11/5/25 TC DAY','11/12/25','11/19/25 JC','11/26/25','12/3/25 TC DAY','12/10/25 GR','12/17/25 KSC|JC','1/7/26 TC DAY','1/14/26','1/21/26 JC','1/28/26','2/4/26 KSC','2/11/26 GR','2/18/26 JC','2/25/26* ABEM ITE','3/4/26 TC DAY','3/11/26 GR','3/18/26 JC','3/25/26 CORD','4/1/26* CADAVER LAB','4/8/26','4/15/26 JC AAEM','4/22/26* MOCK CERTIFYING EXAM','4/29/26','5/6/26 TC DAY','5/13/26 GR','5/20/26 KSC|JC SAEM','5/27/26* CRITICAL CARE DAY','6/3/26 TC DAY','6/10/26 JC','6/17/26* SENIOR SHOWCASE','6/24/26'];
+  const mk=(sid,pgy,tot,conf,asyn,...v)=>{const o={'SID':sid,'PGY LEVEL':pgy,'TOTAL DIDACTIC HOURS':''+tot,'CONFERENCE HOURS TO DATE':''+conf,'ASYN. HOURS':''+asyn};H.slice(5).forEach((h,i)=>{o[h]=''+( v[i]===undefined?'':v[i]);});return o;};
+  return{headers:H,rows:[
+    mk('S0380063','PGY2',159,140.5,18.5,4,5,4,5.5,4,4.5,4,4,5.5,5.5,4,5.5,4,4,5.5,4,4,5,4.5,0,4,5.5,4,4,4,5.5,4,4,5.5,5,5,4,5.5,4.5,4,4,5.5,4,5.5,4,5.5,4,4.5,4,0,0,4.5,0,5.5,0,4),
+    mk('S0317902','PGY3',154.5,136,18.5,4,5,4,'Vacation',4,4.5,4,4,5.5,5.5,4,5.5,'Vacation',4,5.5,2,4,5,4.5,0,4,5.5,4,4,4,5.5,4,4,5.5,5,5,4,'LOA','LOA','LOA','LOA','LOA',4,5.5,4,5.5,4,4.5,4,0,0,4.5,0,5.5,0,4),
+    mk('S0321482','PGY1',174,155.5,18.5,4,5,4,5.5,4,4.5,4,4,5.5,'Vacation',4,5.5,4,4,5.5,4,4,5,4.5,4,4,3.5,4,4,3,5.5,4,4,5.5,5,5,3,0,4.5,4,4,4,4,5.5,4,5.5,4,4.5,4,0,0,4.5,0,5.5,0,4),
+    mk('S0380066','PGY2',170.5,153.5,17,4,5,4,5.5,4,4.5,4,4,5.5,5.5,4,5.5,4,4,5.5,4,4,5,4.5,4,4,5.5,4,4,4,5.5,4,4,5.5,5,5,4,5.5,4.5,4,4,5.5,4,5.5,'Vacation',5.5,4,4.5,4,0,0,4.5,0,5.5,0,4),
+    mk('S0397915','PGY2',130,130,0,3,5,3,5.5,4,4.5,0,4,5.5,5.5,'Vacation','Vacation','MICU','MICU','MICU',4,4,5,4.5,4,4,5.5,4,4,3,5.5,4,4,5.5,5,5,4,5.5,4.5,0,4,5.5,4,5.5,4,5.5,4,4.5,4,0,0,4.5,0,5.5,0,4),
+  ]};
+}
+</script>
+</body>
+</html>
